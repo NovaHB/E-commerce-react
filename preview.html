@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visel — Eyewear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #F5F0E4;
+      --foreground: #1C1814;
+      --card: #EDE8DB;
+      --primary: #1C1814;
+      --primary-foreground: #F5F0E4;
+      --secondary: #E5DFD1;
+      --muted: #D4CBBA;
+      --muted-foreground: #6B6152;
+      --accent: #96763A;
+      --border: rgba(28, 24, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background:  '#F5F0E4',
+            foreground:  '#1C1814',
+            card:        '#EDE8DB',
+            primary: {
+              DEFAULT:    '#1C1814',
+              foreground: '#F5F0E4',
+            },
+            secondary: {
+              DEFAULT:    '#E5DFD1',
+              foreground: '#1C1814',
+            },
+            muted: {
+              DEFAULT:    '#D4CBBA',
+              foreground: '#6B6152',
+            },
+            accent: {
+              DEFAULT:    '#96763A',
+              foreground: '#F5F0E4',
+            },
+            border: 'rgba(28,24,20,0.12)',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans:  ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono:  ['"DM Mono"', '"Courier New"', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    /* ── data ──────────────────────────────────────── */
+    const collections = [
+      { name:"Classic",      tagline:"Timeless silhouettes", image:"https://images.unsplash.com/photo-1556306510-31ca015374b0?w=600&h=800&fit=crop&auto=format", alt:"Classic black-framed eyeglasses" },
+      { name:"Contemporary", tagline:"Modern minimal",       image:"https://images.unsplash.com/photo-1603578119639-798b8413d8d7?w=600&h=800&fit=crop&auto=format", alt:"Contemporary frames" },
+      { name:"Sun",          tagline:"Polarized perfection", image:"https://images.unsplash.com/photo-1518204928-69aa89a61291?w=600&h=800&fit=crop&auto=format", alt:"Woman wearing sunglasses" },
+    ];
+
+    const products = [
+      { name:"The Pemberton", material:"Tortoise acetate", price:285, image:"https://images.unsplash.com/photo-1483412468200-72182dbbc544?w=500&h=380&fit=crop&auto=format" },
+      { name:"The Marlowe",   material:"Matte black",      price:265, image:"https://images.unsplash.com/photo-1556306510-31ca015374b0?w=500&h=380&fit=crop&auto=format" },
+      { name:"The Seville",   material:"Honey amber",      price:295, image:"https://images.unsplash.com/photo-1701252374715-b5d8ab0b5f2c?w=500&h=380&fit=crop&auto=format" },
+      { name:"The Ashton",    material:"Brushed gold",     price:320, image:"https://images.unsplash.com/photo-1646084081219-1090f72a531c?w=500&h=380&fit=crop&auto=format" },
+    ];
+
+    const testimonials = [
+      { quote:"Finally, frames that feel as good as they look. I have worn Visel for three years and haven't looked back.", name:"Margaux D.", location:"Paris" },
+      { quote:"The quality is extraordinary — hand-finished acetate that actually improves with age. Worth every penny.",    name:"James K.",   location:"London" },
+      { quote:"I ordered blind and they fit my face perfectly. The virtual try-on gave me total confidence.",               name:"Sofia R.",   location:"Milan" },
+    ];
+
+    const marqueeItems = ["Free shipping over $200","Handcrafted frames","30-day returns","2-year warranty",
+                          "Free shipping over $200","Handcrafted frames","30-day returns","2-year warranty"];
+
+    /* ── tiny icon components ──────────────────────── */
+    const Icon = ({ d, size=17, stroke=1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+        <path d={d}/>
+      </svg>
+    );
+    const SearchIcon   = () => <Icon d="M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm7 2-3.5-3.5"/>/>;
+    const BagIcon      = () => <Icon d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>/>;
+    const MenuIcon     = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"><line x1="3" y1="6"  x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>;
+    const CloseIcon    = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"><line x1="18" y1="6"  x2="6"  y2="18"/><line x1="6"  y1="6"  x2="18" y2="18"/></svg>;
+    const ArrowRight   = ({size=13}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>;
+    const ChevRight    = ({size=13}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg>;
+    const StarIcon     = ({size=11}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="#C9A84C" stroke="#C9A84C" strokeWidth={1.5}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+
+    /* ── App ───────────────────────────────────────── */
+    const serif = { fontFamily:"'Playfair Display', Georgia, serif" };
+
+    function App() {
+      const [menuOpen, setMenuOpen]     = useState(false);
+      const [email, setEmail]           = useState("");
+      const [subscribed, setSubscribed] = useState(false);
+      const [hovered, setHovered]       = useState(null);
+
+      const handleSubscribe = e => { e.preventDefault(); if (email) setSubscribed(true); };
+
+      return (
+        <div style={{ minHeight:"100vh", backgroundColor:"var(--background)", color:"var(--foreground)", overflowX:"hidden" }}>
+
+          {/* ── Nav ── */}
+          <header style={{ position:"fixed", top:0, left:0, right:0, zIndex:50, backgroundColor:"rgba(245,240,228,0.92)", backdropFilter:"blur(12px)", borderBottom:"1px solid var(--border)" }}>
+            <div style={{ maxWidth:1280, margin:"0 auto", padding:"0 2.5rem", height:64, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+              <a href="#" style={{ ...serif, fontSize:"1.2rem", fontWeight:600, letterSpacing:"0.2em", textTransform:"uppercase", textDecoration:"none", color:"inherit" }}>Visel</a>
+
+              <nav style={{ display:"flex", gap:"2.25rem" }} className="hidden-mobile">
+                {["Collections","Frames","Sunglasses","About"].map(l => (
+                  <a key={l} href="#" style={{ fontSize:"0.7rem", letterSpacing:"0.18em", textTransform:"uppercase", color:"var(--muted-foreground)", textDecoration:"none" }}
+                     onMouseEnter={e=>e.target.style.color="var(--foreground)"} onMouseLeave={e=>e.target.style.color="var(--muted-foreground)"}>{l}</a>
+                ))}
+              </nav>
+
+              <div style={{ display:"flex", alignItems:"center", gap:"1.25rem" }}>
+                <button style={{ background:"none", border:"none", cursor:"pointer", color:"inherit", display:"flex" }}><SearchIcon/></button>
+                <button style={{ background:"none", border:"none", cursor:"pointer", color:"inherit", display:"flex" }}><BagIcon/></button>
+                <button className="show-mobile" style={{ background:"none", border:"none", cursor:"pointer", color:"inherit", display:"none" }}
+                        onClick={() => setMenuOpen(!menuOpen)}>
+                  {menuOpen ? <CloseIcon/> : <MenuIcon/>}
+                </button>
+              </div>
+            </div>
+
+            {menuOpen && (
+              <div style={{ borderTop:"1px solid var(--border)", backgroundColor:"var(--background)", padding:"2rem 2.5rem", display:"flex", flexDirection:"column", gap:"1.25rem" }}>
+                {["Collections","Frames","Sunglasses","About"].map(l => (
+                  <a key={l} href="#" onClick={()=>setMenuOpen(false)} style={{ fontSize:"0.7rem", letterSpacing:"0.2em", textTransform:"uppercase", color:"var(--muted-foreground)", textDecoration:"none" }}>{l}</a>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {/* ── Hero ── */}
+          <section style={{ paddingTop:64, minHeight:"100vh", display:"grid", gridTemplateColumns:"55fr 45fr" }} className="hero-grid">
+            <div style={{ position:"relative", backgroundColor:"var(--muted)", overflow:"hidden", minHeight:"62vh" }}>
+              <img src="https://images.unsplash.com/photo-1524255684952-d7185b509571?w=1200&h=1500&fit=crop&auto=format"
+                   alt="Editorial fashion eyeglasses" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }}/>
+              <div style={{ position:"absolute", inset:0, backgroundColor:"rgba(28,24,20,0.08)" }}/>
+              <div style={{ position:"absolute", bottom:32, left:32, backgroundColor:"rgba(245,240,228,0.88)", backdropFilter:"blur(4px)", padding:"0.6rem 1rem" }}>
+                <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.2em", textTransform:"uppercase", color:"var(--muted-foreground)" }}>Est. 2012 · Atelier Marais, Paris</p>
+              </div>
+            </div>
+
+            <div style={{ display:"flex", flexDirection:"column", justifyContent:"center", padding:"5rem 5rem 5rem 3.5rem" }} className="hero-text">
+              <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"var(--accent)", marginBottom:"1.5rem" }}>New Collection — 2025</p>
+              <h1 style={{ ...serif, fontSize:"clamp(2.8rem,5vw,4.2rem)", fontWeight:700, lineHeight:1.04, marginBottom:"1.75rem" }}>Crafted to<br/>See Clearly.</h1>
+              <p style={{ color:"var(--muted-foreground)", fontSize:"0.95rem", lineHeight:1.7, maxWidth:320, marginBottom:"2.5rem" }}>
+                Frames shaped by artisans, worn by those who notice the difference. Every pair is an investment in how you meet the world.
+              </p>
+              <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:"1.25rem" }}>
+                <button style={{ backgroundColor:"var(--primary)", color:"var(--primary-foreground)", border:"none", padding:"0.875rem 2rem", fontSize:"0.7rem", letterSpacing:"0.18em", textTransform:"uppercase", cursor:"pointer" }}>Shop Frames</button>
+                <a href="#" style={{ display:"flex", alignItems:"center", gap:8, fontSize:"0.7rem", letterSpacing:"0.18em", textTransform:"uppercase", color:"inherit", textDecoration:"none" }}>Our Story <ArrowRight size={13}/></a>
+              </div>
+
+              <div style={{ marginTop:"4rem", paddingTop:"2rem", borderTop:"1px solid var(--border)", display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"1rem" }}>
+                {[["2,400+","Frames sold"],["48","Countries shipped"],["12yr","In craft"]].map(([n,l]) => (
+                  <div key={l}>
+                    <div style={{ ...serif, fontSize:"1.5rem", fontWeight:600 }}>{n}</div>
+                    <div style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.68rem", color:"var(--muted-foreground)", letterSpacing:"0.05em", marginTop:4 }}>{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ── Marquee ── */}
+          <div style={{ backgroundColor:"var(--primary)", color:"var(--primary-foreground)", padding:"0.75rem 0", overflow:"hidden", userSelect:"none" }}>
+            <div style={{ display:"flex", width:"max-content", animation:"marquee 28s linear infinite" }}>
+              {[0,1].map(rep => (
+                <div key={rep} style={{ display:"flex", flexShrink:0 }}>
+                  {marqueeItems.map((item,i) => (
+                    <span key={`${rep}-${i}`} style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.28em", textTransform:"uppercase", padding:"0 2rem", opacity:0.8 }}>
+                      {item} &nbsp;·
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Collections ── */}
+          <section style={{ maxWidth:1280, margin:"0 auto", padding:"6rem 2.5rem" }}>
+            <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", marginBottom:"3rem" }}>
+              <div>
+                <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"var(--accent)", marginBottom:"0.75rem" }}>Collections</p>
+                <h2 style={{ ...serif, fontSize:"clamp(2rem,4vw,3rem)", fontWeight:700 }}>Shop by style</h2>
+              </div>
+              <a href="#" style={{ display:"flex", alignItems:"center", gap:6, fontSize:"0.7rem", letterSpacing:"0.18em", textTransform:"uppercase", color:"inherit", textDecoration:"none" }} className="hidden-mobile">View all <ChevRight size={13}/></a>
+            </div>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"0.75rem" }} className="collections-grid">
+              {collections.map(col => (
+                <div key={col.name} style={{ position:"relative", overflow:"hidden", cursor:"pointer", backgroundColor:"var(--muted)" }}
+                     className="collection-card">
+                  <div style={{ aspectRatio:"3/4", position:"relative", overflow:"hidden" }}>
+                    <img src={col.image} alt={col.alt} style={{ width:"100%", height:"100%", objectFit:"cover", transition:"transform 0.7s ease-out" }}
+                         className="zoom-img"/>
+                    <div style={{ position:"absolute", inset:0, backgroundColor:"rgba(28,24,20,0.28)", transition:"background-color 0.3s" }}/>
+                  </div>
+                  <div style={{ position:"absolute", bottom:0, left:0, right:0, padding:"1.5rem", color:"var(--primary-foreground)" }}>
+                    <div style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.22em", textTransform:"uppercase", opacity:0.7, marginBottom:6 }}>{col.tagline}</div>
+                    <div style={{ ...serif, fontSize:"1.5rem", fontWeight:600 }}>{col.name}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Bestsellers ── */}
+          <section style={{ backgroundColor:"var(--card)", padding:"6rem 0" }}>
+            <div style={{ maxWidth:1280, margin:"0 auto", padding:"0 2.5rem" }}>
+              <div style={{ textAlign:"center", marginBottom:"3.5rem" }}>
+                <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"var(--accent)", marginBottom:"0.75rem" }}>Most Loved</p>
+                <h2 style={{ ...serif, fontSize:"clamp(2rem,4vw,3rem)", fontWeight:700 }}>Bestsellers</h2>
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"1.75rem" }} className="products-grid">
+                {products.map(p => (
+                  <div key={p.name} style={{ cursor:"pointer" }}
+                       onMouseEnter={()=>setHovered(p.name)} onMouseLeave={()=>setHovered(null)}>
+                    <div style={{ position:"relative", overflow:"hidden", backgroundColor:"var(--secondary)", marginBottom:"1rem" }}>
+                      <div style={{ aspectRatio:"5/4", position:"relative", overflow:"hidden" }}>
+                        <img src={p.image} alt={p.name} style={{ width:"100%", height:"100%", objectFit:"cover", transition:"transform 0.5s ease-out", transform: hovered===p.name ? "scale(1.04)" : "scale(1)" }}/>
+                      </div>
+                      <button style={{ position:"absolute", bottom:12, left:12, right:12, backgroundColor:"var(--primary)", color:"var(--primary-foreground)", border:"none", padding:"0.625rem", fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.2em", textTransform:"uppercase", cursor:"pointer",
+                                       opacity: hovered===p.name ? 1 : 0, transform: hovered===p.name ? "translateY(0)" : "translateY(6px)", transition:"opacity 0.3s, transform 0.3s" }}>
+                        Add to Cart
+                      </button>
+                    </div>
+                    <p style={{ ...serif, fontWeight:600, fontSize:"1.1rem", lineHeight:1.2 }}>{p.name}</p>
+                    <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.68rem", color:"var(--muted-foreground)", letterSpacing:"0.05em", margin:"0.25rem 0 0.375rem" }}>{p.material}</p>
+                    <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.85rem", color:"var(--accent)" }}>${p.price}</p>
+                  </div>
+                ))}
+              </div>
+              <div style={{ textAlign:"center", marginTop:"3.5rem" }}>
+                <a href="#" style={{ display:"inline-flex", alignItems:"center", gap:8, border:"1px solid var(--foreground)", padding:"0.875rem 2rem", fontSize:"0.7rem", letterSpacing:"0.18em", textTransform:"uppercase", color:"inherit", textDecoration:"none" }}>
+                  View all frames <ArrowRight size={13}/>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* ── Brand Story ── */}
+          <section style={{ maxWidth:1280, margin:"0 auto", padding:"6rem 2.5rem", display:"grid", gridTemplateColumns:"44fr 56fr", gap:"4rem", alignItems:"center" }} className="story-grid">
+            <div>
+              <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"var(--accent)", marginBottom:"1.5rem" }}>Our Story</p>
+              <h2 style={{ ...serif, fontSize:"clamp(2rem,3.5vw,2.8rem)", fontWeight:700, lineHeight:1.08, marginBottom:"1.5rem" }}>Made by hand.<br/>Worn for life.</h2>
+              <p style={{ color:"var(--muted-foreground)", lineHeight:1.7, fontSize:"0.95rem", marginBottom:"1rem" }}>
+                In 2012, a small atelier in the Marais began making frames the old way — bent by hand, polished by eye, fitted by feel. We haven't changed much since.
+              </p>
+              <p style={{ color:"var(--muted-foreground)", lineHeight:1.7, fontSize:"0.95rem", marginBottom:"2.25rem" }}>
+                Every Visel frame begins as raw Italian acetate. It takes forty steps and three artisans to complete a single pair. That's not inefficiency — that's intention.
+              </p>
+              <a href="#" style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize:"0.7rem", letterSpacing:"0.18em", textTransform:"uppercase", color:"inherit", textDecoration:"none" }}>Read the full story <ArrowRight size={13}/></a>
+              <div style={{ marginTop:"3rem", display:"grid", gridTemplateColumns:"1fr 1fr", gap:"1.5rem", borderTop:"1px solid var(--border)", paddingTop:"2.5rem" }}>
+                {[["Italian acetate","Raw material"],["40 steps","Per frame"],["3 artisans","Per pair"],["Lifetime","Repair guarantee"]].map(([n,l]) => (
+                  <div key={l}>
+                    <div style={{ ...serif, fontSize:"1.2rem", fontWeight:600 }}>{n}</div>
+                    <div style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.68rem", color:"var(--muted-foreground)", letterSpacing:"0.05em", marginTop:2 }}>{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{ backgroundColor:"var(--muted)", overflow:"hidden" }}>
+              <img src="https://images.unsplash.com/photo-1514136649217-b627b4b9cfb2?w=800&h=960&fit=crop&auto=format" alt="Portrait wearing eyeglasses" style={{ width:"100%", objectFit:"cover", aspectRatio:"4/5" }}/>
+            </div>
+          </section>
+
+          {/* ── Testimonials ── */}
+          <section style={{ backgroundColor:"var(--primary)", color:"var(--primary-foreground)", padding:"6rem 0" }}>
+            <div style={{ maxWidth:1280, margin:"0 auto", padding:"0 2.5rem" }}>
+              <div style={{ textAlign:"center", marginBottom:"3.5rem" }}>
+                <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.3em", textTransform:"uppercase", opacity:0.45, marginBottom:"0.75rem" }}>Reviews</p>
+                <h2 style={{ ...serif, fontSize:"clamp(2rem,4vw,3rem)", fontWeight:700 }}>From those who wear us</h2>
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"1.25rem" }} className="testimonials-grid">
+                {testimonials.map(t => (
+                  <div key={t.name} style={{ border:"1px solid rgba(245,240,228,0.12)", padding:"2rem" }}>
+                    <div style={{ display:"flex", gap:4, marginBottom:"1.25rem" }}>
+                      {[...Array(5)].map((_,i) => <StarIcon key={i} size={11}/>)}
+                    </div>
+                    <p style={{ ...serif, fontSize:"1.05rem", lineHeight:1.7, marginBottom:"1.75rem", fontStyle:"italic", opacity:0.9 }}>"{t.quote}"</p>
+                    <div>
+                      <p style={{ fontWeight:600, fontSize:"0.875rem" }}>{t.name}</p>
+                      <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.22em", textTransform:"uppercase", opacity:0.45, marginTop:3 }}>{t.location}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ── Press ── */}
+          <section style={{ borderBottom:"1px solid var(--border)", padding:"3rem 0" }}>
+            <div style={{ maxWidth:1280, margin:"0 auto", padding:"0 2.5rem" }}>
+              <p style={{ textAlign:"center", fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"var(--muted-foreground)", marginBottom:"2rem" }}>As seen in</p>
+              <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"center", gap:"2.5rem" }}>
+                {["Vogue","Monocle","Harper's Bazaar","Wallpaper*","GQ"].map(pub => (
+                  <span key={pub} style={{ ...serif, fontSize:"1.25rem", fontWeight:600, color:"var(--muted-foreground)", opacity:0.5, cursor:"default" }}>{pub}</span>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ── Newsletter ── */}
+          <section style={{ padding:"7rem 1.5rem" }}>
+            <div style={{ maxWidth:512, margin:"0 auto", textAlign:"center" }}>
+              <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.65rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"var(--accent)", marginBottom:"1rem" }}>Stay close</p>
+              <h2 style={{ ...serif, fontSize:"2.5rem", fontWeight:700, marginBottom:"1rem" }}>First looks, no filler.</h2>
+              <p style={{ color:"var(--muted-foreground)", fontSize:"0.95rem", lineHeight:1.7, marginBottom:"2.5rem" }}>New arrivals, atelier notes, and seasonal edits — delivered when it matters.</p>
+              {subscribed ? (
+                <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.875rem", letterSpacing:"0.15em", color:"var(--accent)" }}>You're on the list. Welcome.</p>
+              ) : (
+                <form onSubmit={handleSubscribe} style={{ display:"flex" }}>
+                  <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="your@email.com" required
+                         style={{ flex:1, padding:"0.875rem 1rem", backgroundColor:"var(--card)", border:"1px solid var(--border)", borderRight:"none", fontSize:"0.875rem", outline:"none", fontFamily:"'DM Mono',monospace", color:"var(--foreground)" }}/>
+                  <button type="submit" style={{ backgroundColor:"var(--primary)", color:"var(--primary-foreground)", border:"none", padding:"0.875rem 1.75rem", fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.22em", textTransform:"uppercase", cursor:"pointer", flexShrink:0 }}>Subscribe</button>
+                </form>
+              )}
+            </div>
+          </section>
+
+          {/* ── Footer ── */}
+          <footer style={{ borderTop:"1px solid var(--border)" }}>
+            <div style={{ maxWidth:1280, margin:"0 auto", padding:"4rem 2.5rem" }}>
+              <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr", gap:"2.5rem", marginBottom:"3.5rem" }} className="footer-grid">
+                <div>
+                  <div style={{ ...serif, fontSize:"1.2rem", fontWeight:600, letterSpacing:"0.15em", textTransform:"uppercase", marginBottom:"1rem" }}>Visel</div>
+                  <p style={{ fontSize:"0.875rem", color:"var(--muted-foreground)", lineHeight:1.6, maxWidth:190 }}>Eyewear for those who see the details.</p>
+                  <div style={{ display:"flex", gap:"1rem", marginTop:"1.5rem" }}>
+                    {["IG","TK","PT"].map(s => (
+                      <a key={s} href="#" style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.15em", color:"var(--muted-foreground)", textDecoration:"none" }}>{s}</a>
+                    ))}
+                  </div>
+                </div>
+                {[
+                  { title:"Shop",    links:["All Frames","Bestsellers","New Arrivals","Sunglasses"] },
+                  { title:"Company", links:["Our Story","Atelier","Sustainability","Careers"] },
+                  { title:"Help",    links:["Sizing Guide","Returns","Contact","FAQ"] },
+                ].map(col => (
+                  <div key={col.title}>
+                    <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.625rem", letterSpacing:"0.22em", textTransform:"uppercase", color:"var(--muted-foreground)", marginBottom:"1.25rem" }}>{col.title}</p>
+                    <ul style={{ listStyle:"none" }}>
+                      {col.links.map(l => (
+                        <li key={l} style={{ marginBottom:"0.625rem" }}>
+                          <a href="#" style={{ fontSize:"0.875rem", color:"var(--muted-foreground)", textDecoration:"none" }}>{l}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <div style={{ paddingTop:"1.5rem", borderTop:"1px solid var(--border)", display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:"1rem" }}>
+                <p style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.68rem", color:"var(--muted-foreground)" }}>© 2025 Visel Optics. All rights reserved.</p>
+                <div style={{ display:"flex", gap:"1.5rem" }}>
+                  {["Privacy","Terms","Cookies"].map(l => (
+                    <a key={l} href="#" style={{ fontFamily:"'DM Mono',monospace", fontSize:"0.68rem", color:"var(--muted-foreground)", textDecoration:"none" }}>{l}</a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </footer>
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+
+  <style>
+    /* responsive helpers */
+    @media (max-width: 768px) {
+      .hero-grid        { grid-template-columns: 1fr !important; }
+      .hero-text        { padding: 3rem 1.5rem !important; }
+      .collections-grid { grid-template-columns: 1fr !important; }
+      .products-grid    { grid-template-columns: 1fr 1fr !important; gap: 1rem !important; }
+      .testimonials-grid{ grid-template-columns: 1fr !important; }
+      .story-grid       { grid-template-columns: 1fr !important; }
+      .footer-grid      { grid-template-columns: 1fr 1fr !important; }
+      .hidden-mobile    { display: none !important; }
+      .show-mobile      { display: flex !important; }
+    }
+  </style>
+</body>
+</html>
